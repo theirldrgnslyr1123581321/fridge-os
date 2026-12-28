@@ -1,6 +1,6 @@
-// Fridge OS service worker: caches the app so it opens instantly and offline.
+// FrostGuard service worker: caches the app so it opens instantly and offline.
 // Live data still needs internet (MQTT over WebSocket isn't cached).
-const CACHE = "fridge-os-v5";
+const CACHE = "frostguard-v1";
 const ASSETS = [
   "./",
   "index.html",
@@ -19,7 +19,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && /^(fridge-os|frostguard)-/.test(k)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
