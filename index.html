@@ -240,6 +240,28 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 }
 @media (max-width:380px){.score{gap:12px}.score .gauge{width:104px;height:104px}nav.tabs button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.light,.flake{display:none}}
+/* live matrix */
+.mx{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;aspect-ratio:1;background:#0B102A;border:1px solid var(--line);border-radius:14%;padding:12px;flex:none}
+.mx i{border-radius:50%;background:rgba(255,255,255,.08);aspect-ratio:1}
+.mx i.on{background:#FF5A5F;box-shadow:0 0 6px rgba(255,90,95,.7)}
+.mxlive{display:flex;align-items:center;gap:20px}
+.mxlive .mx{width:136px}
+.mxlive b{display:block;font-family:var(--title);font-size:22px;font-weight:600;line-height:1.2}
+.mxkey{list-style:none;margin:0;padding:0}
+.mxkey li{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mxkey li:last-child{border:0}
+.mxkey .mx{width:48px;gap:1px;padding:5px}
+.mxkey .mx i.on{box-shadow:none}
+.mxkey b,.mxkey span{display:block}
+.mxkey span,.keys span{color:var(--muted);font-size:14px}
+.keys{list-style:none;margin:0;padding:0}
+.keys li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.keys li:last-child{border:0}
+.keys kbd{flex:none;min-width:44px;height:40px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;font:600 18px var(--title);color:var(--peach);background:#0B102A;border:1px solid var(--line);border-radius:12px}
+.steps{margin:0;padding-left:22px}
+.steps li{padding:5px 0 5px 4px}
+.steps li::marker{color:var(--peach);font-weight:700}
+.hero button{margin-top:14px}
 </style>
 </head>
 <body>
@@ -263,11 +285,16 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   <!-- ================= HOME ================= -->
   <div data-tab="home">
-    <div class="hero" id="hero"><h2 id="heroTitle">Looking for your fridge</h2><p id="heroSub">Make sure it is switched on and connected to WiFi.</p></div>
+    <div class="hero" id="hero"><h2 id="heroTitle">Looking for your fridge</h2><p id="heroSub">Make sure it is switched on and connected to WiFi.</p><button class="primary" id="helpBtn" hidden>Help me connect</button></div>
     <div class="banner info show" id="reportBanner" hidden><div>📋 <b>Your weekly report is ready.</b></div><button class="small" data-goto="stats">See it</button></div>
     <div class="grid" id="doors"></div>
     <div class="section-title">Today</div>
     <div class="grid">
+      <section class="card">
+        <div class="head"><h3>Matrix on the fridge</h3><span class="muted">live copy</span></div>
+        <div class="mxlive"><div class="mx" id="mxLive" aria-hidden="true"></div>
+          <div><b id="mxWord">Waiting</b><span class="muted" id="mxSub">Shows up when your fridge connects.</span></div></div>
+      </section>
       <section class="card">
         <div class="head"><h3>Fridge score</h3><span class="muted">0–100, resets at midnight</span></div>
         <div class="score">
@@ -412,7 +439,18 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   <!-- ================= SETTINGS ================= -->
   <div data-tab="settings" hidden>
-    <div class="grid">
+    <div class="grid" id="connectHelp">
+      <section class="card stack">
+        <div><h3>Connect your fridge</h3><div class="muted" id="connState" style="margin-top:4px">Checking…</div></div>
+        <ol class="steps">
+          <li>Switch the fridge on. If it has no WiFi, hold <b>5</b> on the keypad for 3 seconds.</li>
+          <li>On a phone, join the WiFi <b>FridgeOS-Setup</b>. The password is <b>fridge123</b>.</li>
+          <li>Tap <b>Configure WiFi</b> and pick a <b>2.4 GHz</b> network or hotspot. If no page opens, go to <b>192.168.4.1</b>.</li>
+          <li>On the keypad press <b>D</b>, then <b>9</b>. Wait until it says <b>App linked</b>.</li>
+          <li>Type the <b>ID</b> from that screen into Device ID here, then tap Save &amp; reconnect.</li>
+        </ol>
+        <div class="muted">Cloud is red? This WiFi may be blocking it. Try mobile data or a hotspot.</div>
+      </section>
       <section class="card stack">
         <h3>Connection</h3>
         <div class="field"><label for="devId">Device ID (Menu → 9 Info on the fridge)</label><input class="input" id="devId" autocomplete="off" spellcheck="false"></div>
@@ -432,6 +470,19 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       <section class="card stack">
         <h3>Reset</h3>
         <div class="row"><button id="resetBtn">Reset today's stats</button></div>
+      </section>
+    </div>
+    <div class="section-title">Fridge guide</div>
+    <div class="grid">
+      <section class="card">
+        <div class="head"><h3>What the matrix means</h3></div>
+        <ul class="mxkey" id="mxKey"></ul>
+      </section>
+      <section class="card">
+        <div class="head"><h3>Keypad</h3></div>
+        <ul class="keys" id="keyList"></ul>
+        <details><summary>Menu numbers (press D first)</summary><ul class="keys" id="menuList"></ul></details>
+        <details><summary>Typing on the keypad</summary><ul class="keys" id="typeList"></ul></details>
       </section>
     </div>
   </div>
@@ -551,7 +602,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     input.oninput = () => editing[tag] = true;
     el.querySelector("[data-save]").onclick = () => {
       const v = clamp(input.value); input.value = v;
-      if (send(`limit ${tag} ${v}`)) { toast(`${tag} limit set to ${v}s`); editing[tag] = false; }
+      if (send(`limit ${tag} ${v}`)) { toast(`${DOOR_NAMES[tag]} limit set to ${v}s`); editing[tag] = false; }
     };
     $("doors").appendChild(el);
     return el;
@@ -604,6 +655,10 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       else { cls = "ok"; title = "Both doors are closed"; sub = "The cold is staying in."; }
     }
     $("hero").className = "hero " + cls;
+    $("helpBtn").hidden = live;
+    const cs = live ? "Connected. Everything is working." : !(client && client.connected) ? "This phone can't reach the cloud yet."
+      : state ? "Cloud is fine, but the fridge has gone offline." : `Cloud is fine, but nothing has come from “${cfg.devId}” yet. Check the ID.`;
+    if ($("connState").textContent !== cs) $("connState").textContent = cs;
     if ($("heroTitle").textContent !== title) $("heroTitle").textContent = title;
     if ($("heroSub").textContent !== sub) $("heroSub").textContent = sub;
   }
@@ -726,7 +781,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       const label = ago === 0 ? "Today" : date.toLocaleDateString([], { weekday: "short" });
       const cx = left + k * gw + gw / 2;
       ["fr", "fz"].forEach((c, i) => svg2 += bar(cx - bw2 - 1 + i * (bw2 + 2), base, bw2, (base - top) * val(d, i) / wMax, `var(--${c})`));
-      const tipTxt = timeMode ? `${label}: FR ${fmt(d[2])} · FZ ${fmt(d[3])}` : `${label}: FR ${d[0]} · FZ ${d[1]} opens`;
+      const tipTxt = timeMode ? `${label}: Fridge ${fmt(d[2])} · Freezer ${fmt(d[3])}` : `${label}: Fridge ${d[0]} · Freezer ${d[1]} opens`;
       svg2 += `<rect class="hit" x="${left + k * gw}" y="${top}" width="${gw}" height="${base - top}" data-tip="${esc(tipTxt)}"/>`;
       svg2 += `<text x="${cx}" y="${base + 18}" text-anchor="middle"${ago === 0 ? ' style="fill:var(--ink);font-weight:700"' : ""}>${esc(label)}</text>`;
     });
@@ -892,7 +947,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   $("restartBtn").onclick = () => { if (confirm("Restart the fridge controller? It takes about 10 seconds.")) send("restart") && toast("Restarting fridge…"); };
   ["FR", "FZ"].forEach(t => {
     TUNES.forEach((n, i) => $("tune" + t).add(new Option(n, i)));
-    $("tune" + t).onchange = () => send(`tune ${t} ${$("tune" + t).value}`) && toast(`${t} tune: ${TUNES[$("tune" + t).value]}`);
+    $("tune" + t).onchange = () => send(`tune ${t} ${$("tune" + t).value}`) && toast(`${DOOR_NAMES[t]} tune: ${TUNES[$("tune" + t).value]}`);
   });
   document.querySelectorAll("[data-test]").forEach(b => b.onclick = () => send(`tunetest ${$("tune" + b.dataset.test).value}`) && toast("Playing on the fridge…"));
   $("pages").innerHTML = PAGES.map((p, i) => `<label><input type="checkbox" data-page="${i}"> ${p}</label>`).join("");
@@ -933,6 +988,72 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     }
   }
 
+  // ================= 8x8 matrix (same pictures and rules as the fridge code) =================
+  const MX = {
+    tick: [0x01, 0x03, 0x06, 0x8C, 0xD8, 0x70, 0x20, 0], alert: [0x18, 0x18, 0x18, 0x18, 0x18, 0, 0x18, 0x18],
+    ask: [0x3C, 0x66, 0x06, 0x0C, 0x18, 0, 0x18, 0x18], FR: [0x7E, 0x60, 0x60, 0x7C, 0x60, 0x60, 0x60, 0],
+    FZ: [0x7E, 0x06, 0x0C, 0x18, 0x30, 0x60, 0x7E, 0], mail: [0, 0xFF, 0xC3, 0xA5, 0x99, 0x81, 0xFF, 0],
+    lock: [0x3C, 0x42, 0x42, 0xFF, 0xE7, 0xE7, 0xFF, 0], down: [0x18, 0x18, 0x18, 0x18, 0x7E, 0x3C, 0x18, 0],
+    flake: [0x18, 0x5A, 0x3C, 0xE7, 0xE7, 0x3C, 0x5A, 0x18], blank: [0, 0, 0, 0, 0, 0, 0, 0]
+  };
+  const MX_DIGIT = [[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,1,1,1],[7,5,7,5,7],[7,5,7,1,7]];
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function mxCount(left, limit) {
+    const n = Math.min(99, Math.ceil(left)), f = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (let r = 0; r < 5; r++) f[r] = (n >= 10 ? MX_DIGIT[Math.floor(n / 10)][r] << 5 : 0) | MX_DIGIT[n % 10][r] << (n >= 10 ? 1 : 3);
+    const dots = Math.min(8, Math.ceil(left * 8 / limit));
+    f[7] = (0xFF << (8 - dots)) & 0xFF;
+    return f;
+  }
+  const mxDots = pic => pic.map(row => [7, 6, 5, 4, 3, 2, 1, 0].map(b => `<i${row >> b & 1 ? ' class="on"' : ""}></i>`).join("")).join("");
+  let mxSig = "";
+  function drawMatrix() {
+    if (document.hidden || $("mxLive").closest("[data-tab]").hidden) return;
+    let pic = MX.blank, word = "Waiting", sub = "Shows up when your fridge connects.";
+    const now = Date.now(), blink = ms => calm.matches || Math.floor(now / ms) % 2 === 0;
+    if (state && isLive()) {
+      const since = Math.min(3, (now - receivedAt) / 1000), low = d => (DOOR_NAMES[d.t] || d.t).toLowerCase();
+      const late = state.doors.filter(d => d.lv).sort((a, b) => b.lv - a.lv)[0];
+      const open = state.doors.filter(d => d.o).sort((a, b) => (a.l - a.s) - (b.l - b.s))[0];
+      const msg = data && data.msg || {};
+      if (late && late.m) { pic = MX.alert; word = "Alarm muted"; sub = `The ${low(late)} is still open.`; }
+      else if (late) {
+        const step = calm.matches ? 0 : Math.floor(now / 300) % 4;
+        pic = step === 0 ? MX.alert : step === 2 ? MX[late.t] || MX.blank : MX.blank; word = "Alarm"; sub = `Close the ${low(late)}.`;
+      }
+      else if (state.doors.some(d => d.aj)) { pic = blink(400) ? MX.ask : MX.blank; word = "Not shut?"; sub = "Give the door a firm push."; }
+      else if (open) {
+        const s = open.s + since;
+        pic = s % 3 < .7 ? MX[open.t] || MX.blank : mxCount(Math.max(0, open.l - s), open.l);
+        word = `${DOOR_NAMES[open.t] || open.t} open`; sub = "Counting down to the alarm.";
+      }
+      else if (msg.t && !msg.seen) { pic = blink(600) ? MX.mail : MX.blank; word = "New message"; sub = "Waiting to be read at the fridge."; }
+      else if (state.aw) { pic = MX.lock; word = "Away mode"; sub = "Watching both doors."; }
+      else { pic = MX.tick; word = "All good"; sub = "Both doors are closed."; }
+    }
+    const sig = pic.join() + word + sub;
+    if (sig === mxSig) return;
+    mxSig = sig;
+    $("mxLive").innerHTML = mxDots(pic);
+    if ($("mxWord").textContent !== word) $("mxWord").textContent = word;
+    if ($("mxSub").textContent !== sub) $("mxSub").textContent = sub;
+  }
+  $("mxKey").innerHTML = [
+    [MX.tick, "Tick", "Both doors are closed"], [MX.FR, "F, then numbers", "Fridge open, seconds until the alarm"],
+    [MX.FZ, "Z, then numbers", "Freezer open, seconds until the alarm"], [mxCount(18, 30), "Bar at the bottom", "Shrinks as time runs out"],
+    [MX.alert, "Flashing !", "Alarm. Steady means it is muted"], [MX.ask, "Flashing ?", "A door may not be shut properly"],
+    [MX.mail, "Flashing envelope", "New message. Press any key"], [MX.lock, "Lock", "Away mode is on"],
+    [MX.down, "Arrow", "Updating. Don't unplug it"], [MX.flake, "Snowflake", "Starting up"]
+  ].map(([p, b, t]) => `<li><div class="mx" aria-hidden="true">${mxDots(p)}</div><div><b>${b}</b><span>${t}</span></div></li>`).join("");
+  const keyRows = rows => rows.map(([k, b]) => `<li><kbd>${k}</kbd><div>${b}</div></li>`).join("");
+  $("keyList").innerHTML = keyRows([["A", "Set the fridge alarm time"], ["B", "Set the freezer alarm time"], ["C", "Mute the alarm"], ["D", "Open the menu"],
+    ["0", "Quick add to the shopping list"], ["#", "Next page on the small screen"], ["*", "Quiet hours. Press C there to turn them off"], ["5", "Hold for 3 seconds to reset the WiFi"]]);
+  $("menuList").innerHTML = keyRows([["1", "Quick add shopping"], ["2", "Type a shopping item"], ["3", "Shopping list"], ["4", "Food expiry list"], ["5", "Add a food item"],
+    ["6", "Send a note to the app"], ["7", "Away mode"], ["8", "Lock the keypad"], ["9", "Info: Device ID and connection"]]);
+  $("typeList").innerHTML = keyRows([["2–9", "Letters. Press again for the next one, like an old phone"], ["0", "Space"], ["1", "Full stop, comma and other signs"],
+    ["B", "Next letter, for doubles like “ll”"], ["A", "Capital or small letters"], ["*", "Delete, or go back"], ["#", "Save"]]);
+  $("helpBtn").onclick = () => { showTab("settings"); $("connectHelp").scrollIntoView(); };
+
   // ================= activity log + notifications =================
   function logEvent(tag, text, cls = "") {
     events.unshift({ ts: Date.now(), tag, text, cls });
@@ -943,7 +1064,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   function renderLog() {
     $("log").innerHTML = events.length ? events.map(e => {
       const t = new Date(e.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      return `<li><time>${t}</time><span class="${e.cls}"><span class="tag">${esc(e.tag)}</span> ${esc(e.text)}</span></li>`;
+      return `<li><time>${t}</time><span class="${e.cls}"><span class="tag">${esc(DOOR_NAMES[e.tag] || e.tag)}</span> ${esc(e.text)}</span></li>`;
     }).join("") : `<li class="muted">No activity yet.</li>`;
   }
   async function notify(title, body, tag, urgent = false) {
@@ -1101,6 +1222,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   showTab(store.get("sfos.tab", "home"));
   if (joinedShared) toast("Connected to the shared fridge");
   setInterval(render, 250);
+  drawMatrix();
+  setInterval(drawMatrix, 100);
 })();
 </script>
 </body>
