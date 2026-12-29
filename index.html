@@ -1116,6 +1116,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     const a = prevData.msg || {}, b = next.msg || {};
     if (b.seen && b.seen !== a.seen && b.t) logEvent("💬", `message seen at the fridge`);
   }
+  // true only in the FrostGuard app installed on a Windows laptop, not in a browser tab or on a phone
+  const laptopApp = () => matchMedia("(display-mode: standalone)").matches && /Windows/.test(navigator.userAgent);
   function onEvent(ev) {
     if (ev.e === "note") {
       notes.unshift({ ts: Date.now(), t: ev.t });
@@ -1130,6 +1132,15 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     } else if (ev.e === "expiry") {
       logEvent("🥛", `use soon: ${ev.t}`);
       notify("🥛 Food to use soon", ev.t, "expiry");
+    } else if (ev.e === "test" && laptopApp()) {
+      logEvent("🔔", "test alert");
+      notify("🔔 Test alert", "Your alerts are working!", "test", true);
+    } else if (ev.e === "back" && laptopApp()) {
+      logEvent("✅", "fridge is back online");
+      notify("✅ Your fridge is back online", "FrostGuard has started or reconnected.", "back");
+    } else if (ev.e === "daily" && laptopApp()) {
+      logEvent("📊", ev.t);
+      notify("📊 Today's fridge report", ev.t, "daily");
     }
   }
 
@@ -1156,7 +1167,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       const msg = buf.toString();
       try {
         if (topic === t.online) { deviceOnline = msg === "1"; render(); }
-        else if (topic === t.state) { const next = JSON.parse(msg); diff(next); state = prev = next; receivedAt = Date.now(); render(); renderSlow(); }
+        else if (topic === t.state) { const next = JSON.parse(msg); diff(next); state = prev = next; receivedAt = Date.now(); if (Math.abs(Date.now() / 1000 - (next.ts || 0)) < 30) deviceOnline = true; render(); renderSlow(); }
         else if (topic === t.hist) { hist = JSON.parse(msg); chartSig = ""; renderSlow(); }
         else if (topic === t.data) { const next = JSON.parse(msg); diffData(next); data = prevData = next; renderKitchen(); }
         else if (topic === t.event) onEvent(JSON.parse(msg));
