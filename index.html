@@ -463,9 +463,14 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
         <div class="row"><button class="primary" id="shareBtn">Show QR code</button></div>
       </section>
       <section class="card stack">
+        <h3>Get the Android app</h3>
+        <p class="muted" style="margin:0">Door alarms on your phone, even when the app is closed. Scan the code with an Android phone to download it.</p>
+        <div class="row"><button class="primary" id="appQrBtn">Show app QR code</button></div>
+      </section>
+      <section class="card stack">
         <div class="ctl-row"><div><b>Firmware</b><small id="fwInfo">waiting for fridge…</small></div></div>
         <a class="btn disabled" id="fwLink" target="_blank" rel="noopener">Open update page</a>
-        <small class="muted">Upload new code over WiFi. Your phone must be on the <b>same WiFi</b> as the fridge. Login: <b>admin</b> / <b>fridgeota</b>. In Arduino IDE: Sketch → Export Compiled Binary, then upload the <b>.ino.bin</b>.</small>
+        <small class="muted">Upload new code over WiFi. Your phone must be on the <b>same WiFi</b> as the fridge. The username is <b>admin</b> and the password is <b>OTA_PASS</b> in your fridge code. In Arduino IDE: Sketch → Export Compiled Binary, then upload the <b>.ino.bin</b>.</small>
       </section>
       <section class="card stack">
         <h3>Reset</h3>
@@ -499,7 +504,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 </div></nav>
 
 <dialog id="qrDlg">
-  <h3 style="margin:0">Scan to connect</h3>
+  <h3 style="margin:0" id="qrTitle">Scan to connect</h3>
+  <p class="muted" id="qrNote" style="margin:6px 0 0"></p>
   <div id="qrBox"></div>
   <input class="input" id="shareLink" readonly>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button id="copyLink">Copy link</button><button class="primary" id="qrClose">Done</button></div>
@@ -1075,6 +1081,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   }
   function updateNotifBtn() {
     const b = $("notifBtn");
+    if (window.FrostGuardApp) { b.disabled = true; b.textContent = "Alerts are in the app ✓"; return; }
     if (!("Notification" in window)) { b.disabled = true; b.textContent = "Alerts not supported"; return; }
     b.textContent = Notification.permission === "granted" ? "Alerts on ✓" : "Enable alerts";
     b.disabled = Notification.permission !== "default";
@@ -1136,6 +1143,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     state = prev = hist = data = prevData = null; deviceOnline = null; chartSig = kitchenSig = "";
     $("doors").innerHTML = "";
     $("devLabel").textContent = cfg.devId;
+    if (window.FrostGuardApp) window.FrostGuardApp.setFridge(cfg.devId);
     const bc = $("chipBroker"); bc.className = "chip off";
     if (typeof mqtt === "undefined") { toast("Can't load MQTT library – check internet"); return; }
     client = mqtt.connect(cfg.broker, { clientId: `${cfg.devId}-app-${Math.random().toString(16).slice(2, 8)}`, reconnectPeriod: 3000, connectTimeout: 8000, clean: true });
@@ -1158,6 +1166,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   // ================= export =================
   function download(name, text) {
+    if (window.FrostGuardApp) { toast(window.FrostGuardApp.saveFile(name, text) ? "Saved to Downloads" : "Open the website in Chrome to save this"); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
     a.download = name;
@@ -1181,15 +1190,19 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   };
 
   // ================= share with family =================
-  $("shareBtn").onclick = () => {
-    const url = `${location.origin}${location.pathname}?id=${encodeURIComponent(cfg.devId)}`;
+  $("shareBtn").onclick = () => showQr(`${location.origin}${location.pathname}?id=${encodeURIComponent(cfg.devId)}`,
+    "Scan to connect", "Opens the website, already connected to this fridge.");
+  $("appQrBtn").onclick = () => showQr(new URL("FrostGuard.apk", location.href.split(/[?#]/)[0]).href,
+    "Get the Android app", `After installing, open Settings in the app and type this Device ID: ${cfg.devId}`);
+  function showQr(url, title, note) {
+    $("qrTitle").textContent = title; $("qrNote").textContent = note;
     $("shareLink").value = url;
     if (typeof qrcode === "function") {
       const qr = qrcode(0, "M"); qr.addData(url); qr.make();
       $("qrBox").innerHTML = qr.createSvgTag(6, 2);
     } else $("qrBox").innerHTML = `<p style="color:#333;text-align:center">QR needs internet – share the link below.</p>`;
     $("qrDlg").showModal();
-  };
+  }
   $("copyLink").onclick = async () => { try { await navigator.clipboard.writeText($("shareLink").value); toast("Link copied"); } catch { $("shareLink").select(); } };
   $("qrClose").onclick = () => $("qrDlg").close();
 

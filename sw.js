@@ -1,6 +1,6 @@
 // FrostGuard service worker: caches the app so it opens instantly and offline.
 // Live data still needs internet (MQTT over WebSocket isn't cached).
-const CACHE = "frostguard-v2";
+const CACHE = "frostguard-v5";
 const ASSETS = [
   "./",
   "index.html",
@@ -26,7 +26,7 @@ self.addEventListener("activate", e => {
 
 // stale-while-revalidate: show cached copy now, refresh it in the background
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || e.request.url.endsWith(".apk")) return;   // always download the newest app
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(e.request);
