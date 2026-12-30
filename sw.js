@@ -1,6 +1,6 @@
 // FrostGuard service worker: caches the app so it opens instantly and offline.
 // Live data still needs internet (MQTT over WebSocket isn't cached).
-const CACHE = "frostguard-v10";
+const CACHE = "frostguard-v11";
 const ASSETS = [
   "./",
   "index.html",

@@ -289,6 +289,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   <div class="banner alarm" id="banner"><div id="bannerText"></div><button class="danger" id="muteBtn">Mute</button></div>
   <div class="banner warn" id="ajarBanner"><div id="ajarText"></div></div>
+  <div class="banner info" id="linkBanner"><div id="linkText"></div><button class="primary small" id="pairBtn">Get code</button></div>
+  <div class="banner warn" id="oldAppBanner"><div>📱 <b>This app is too old for door alerts.</b> Install the new one from Settings.</div></div>
   <div class="banner info" id="modeBanner"><div id="modeText"></div><a class="btn" id="modeLink">Open it</a></div>
   <div class="banner info" id="awayBanner"><div>🧳 <b>Away mode is on.</b> You'll get an alert if a door opens.</div><button class="small" id="awayOffBtn">Turn off</button></div>
 
@@ -453,10 +455,11 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
         <div><h3>Connect your fridge</h3><div class="muted" id="connState" style="margin-top:4px">Checking…</div></div>
         <ol class="steps">
           <li>Switch the fridge on. If it has no WiFi, hold <b>5</b> on the keypad for 3 seconds.</li>
-          <li>On a phone, join the WiFi <b>FridgeOS-Setup</b>. The password is <b>fridge123</b>.</li>
+          <li>On a phone, join the WiFi <b>FridgeOS-Setup</b>. The password is on the fridge's small screen.</li>
           <li>Tap <b>Configure WiFi</b> and pick a <b>2.4 GHz</b> network or hotspot. If no page opens, go to <b>192.168.4.1</b>. If it asks <b>Use this WiFi for</b>, choose <b data-store="Store">Home</b>.</li>
           <li>On the keypad press <b>D</b>, then <b>9</b>. Wait until it says <b>App linked</b>.</li>
-          <li>Type the <b>ID</b> from that screen into Device ID here, then tap Save &amp; reconnect.</li>
+          <li>Type the <b>ID</b> from that screen into Device ID here, then tap Save &amp; connect.</li>
+          <li>A <b>6-digit code</b> shows on the fridge. Type it in the app. You only do this once on each phone.</li>
         </ol>
         <div class="muted">Cloud is red? This WiFi may be blocking it. Try mobile data or a hotspot.</div>
       </section>
@@ -464,11 +467,17 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
         <h3>Connection</h3>
         <div class="field"><label for="devId">Device ID (Menu → 9 Info on the fridge)</label><input class="input" id="devId" autocomplete="off" spellcheck="false"></div>
         <div class="field"><label for="broker">Broker (WebSocket URL)</label><input class="input" id="broker" autocomplete="off" spellcheck="false"></div>
-        <div class="row"><button class="primary" id="saveSettings">Save &amp; reconnect</button><button id="notifBtn">Enable alerts</button></div>
+        <div class="row"><button class="primary" id="saveSettings">Save &amp; connect</button><button id="notifBtn">Enable alerts</button><button id="forgetBtn" hidden>Disconnect this phone</button></div>
+      </section>
+      <section class="card stack" id="idCard" hidden>
+        <div><h3>Your own Device ID</h3><div class="muted" style="margin-top:4px">Give this fridge a name, like <b data-store="corner-shop">my-kitchen</b>. Phones that are already connected follow it by themselves.</div></div>
+        <div class="field"><label for="newId">New ID (4 to 24 small letters, digits or -)</label><input class="input" id="newId" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+        <div class="row"><button class="primary" id="newIdBtn">Change ID</button><button id="unpairBtn">Remove all phones</button></div>
+        <small class="muted">Remove all phones if you lost one. Everyone then needs a new code from the fridge.</small>
       </section>
       <section class="card stack">
         <h3 data-store="👥 Share with staff">👨‍👩‍👧 Share with family</h3>
-        <p class="muted" style="margin:0"><span data-store="Staff">Family members</span> scan the QR code, open the link and install the app. It connects to this fridge automatically.</p>
+        <p class="muted" style="margin:0"><span data-store="Staff">Family members</span> scan the QR code, open the link and type the 6-digit code from the fridge.</p>
         <div class="row"><button class="primary" id="shareBtn">Show QR code</button></div>
       </section>
       <section class="card stack">
@@ -484,7 +493,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       <section class="card stack">
         <div class="ctl-row"><div><b>Firmware</b><small id="fwInfo">waiting for fridge…</small></div></div>
         <a class="btn disabled" id="fwLink" target="_blank" rel="noopener">Open update page</a>
-        <small class="muted">Upload new code over WiFi. Your phone must be on the <b>same WiFi</b> as the fridge. The username is <b>admin</b> and the password is <b>OTA_PASS</b> in your fridge code. In Arduino IDE: Sketch → Export Compiled Binary, then upload the <b>.ino.bin</b>.</small>
+        <small class="muted">Upload new code over WiFi. Your phone must be on the <b>same WiFi</b> as the fridge. The username is <b>admin</b> and the password is on the fridge: menu <b>9</b>, then <b>1</b>. In Arduino IDE: Sketch → Export Compiled Binary, then upload the <b>.ino.bin</b>.</small>
       </section>
       <section class="card stack">
         <h3>Reset</h3>
@@ -517,6 +526,13 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   <button data-goto="settings"><span class="ic">⚙️</span>Settings</button>
 </div></nav>
 
+<dialog id="pairDlg">
+  <h3 style="margin:0">Connect to your fridge</h3>
+  <p class="muted" id="pairNote" role="status" style="margin:6px 0 14px"></p>
+  <input class="input pinbox" id="pairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit code" style="max-width:none;width:100%;box-sizing:border-box">
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="pairClose">Cancel</button><button class="primary" id="pairRetry" hidden>Get a new code</button></div>
+</dialog>
+
 <dialog id="qrDlg">
   <h3 style="margin:0" id="qrTitle">Scan to connect</h3>
   <p class="muted" id="qrNote" style="margin:6px 0 0"></p>
@@ -533,7 +549,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 <script>
 (() => {
   // ================= setup =================
-  const DEFAULTS = { devId: "sfos-a7x29k", broker: "wss://broker.hivemq.com:8884/mqtt" };
+  const DEFAULTS = { devId: "", broker: "wss://broker.hivemq.com:8884/mqtt" };
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -554,8 +570,9 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   // shared link: ?id=<device id> connects this phone to the same fridge
   const qp = new URLSearchParams(location.search);
-  let joinedShared = false;
+  let joinedShared = false, cameByLink = false;
   if (qp.get("id")) {
+    cameByLink = true;
     const id = qp.get("id").trim().slice(0, 31);
     if (id && id !== cfg.devId) { cfg.devId = id; store.set(K("cfg"), cfg); joinedShared = true; }
     history.replaceState(null, "", location.pathname);
@@ -577,13 +594,176 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   const dateOfDayNum = n => { const d = new Date(n * 86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
   const todayNum = () => dayNumOf(new Date());
   const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); };
-  const send = cmd => {
-    if (!client || !client.connected) { toast("Not connected"); return false; }
-    client.publish(`sfos/${cfg.devId}/cmd`, cmd);
-    return true;
-  };
   const scoreColor = s => s >= 90 ? "var(--ok)" : s >= 70 ? "var(--ice)" : s >= 50 ? "var(--warn)" : "var(--bad)";
   const scoreWord = s => s >= 90 ? "Great" : s >= 70 ? "Good" : s >= 50 ? "OK" : "Poor";
+
+  // ================= safe link =================
+  // A fridge with v5.0 locks everything it sends. This phone gets the key by typing the 6-digit code from the fridge.
+  const enc = new TextEncoder(), dec = new TextDecoder(), cs = window.crypto && crypto.subtle;
+  const toHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const unHex = s => new Uint8Array((s.match(/../g) || []).map(x => parseInt(x, 16)));
+  const join = (...a) => { const r = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach(x => { r.set(x, i); i += x.length; }); return r; };
+  const aesKey = raw => cs.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+  async function lock(key, use, text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return join(iv, new Uint8Array(await cs.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(use) }, key, enc.encode(text))));
+  }
+  const unlock = async (key, use, box) => dec.decode(await cs.decrypt({ name: "AES-GCM", iv: box.slice(0, 12), additionalData: enc.encode(use) }, key, box.slice(12)));
+  const savedKey = id => store.get("fg.keys", {})[id] || "";
+  const saveKey = (id, hex) => { const all = store.get("fg.keys", {}); if (hex) all[id] = hex; else delete all[id]; store.set("fg.keys", all); };
+  let linkKey = null, locked = false, oldFw = false, wantPair = false, lastOpened = 0, session = 0;
+  let inbox = Promise.resolve(), outbox = Promise.resolve();
+  const oldBoots = new Set(), seenEvents = [];
+
+  const send = cmd => {
+    if (!client || !client.connected) { toast("Not connected"); return false; }
+    if (locked) { toast("Connect this phone first"); startPair(); return false; }
+    const topic = `sfos/${cfg.devId}/cmd`;
+    if (!linkKey && state && !state.bt) { client.publish(topic, cmd); return true; }       // firmware before v5.0
+    if (!linkKey || !state || !state.bt) { toast("Waiting for the fridge"); return false; }
+    const text = `${state.bt} ${Math.round(state.up + (Date.now() - receivedAt) / 1000)} ${cmd}`, c = client, key = linkKey;
+    outbox = outbox.then(async () => c.publish(topic, join(new Uint8Array([1]), await lock(key, "cmd", text)))).catch(e => console.warn("send", e));
+    return true;
+  };
+
+  // ---- typing the code ----
+  let pair = null;
+  const pairSay = (text, bad) => { $("pairNote").textContent = text; $("pairNote").style.color = bad ? "var(--bad)" : ""; };
+  const pairPub = m => client && client.connected && client.publish(`sfos/${cfg.devId}/pair`, m);
+  function stopPair(text) {
+    if (!pair) return;
+    clearInterval(pair.timer);
+    pair = null;
+    $("pairCode").disabled = true; $("pairRetry").hidden = false;
+    if (text) pairSay(text, true);
+  }
+  async function startPair() {
+    wantPair = false;
+    if (pair) return;
+    if (!cs) { toast("This browser is too old to connect safely"); return; }
+    if (!client || !client.connected) { toast("Not connected to the cloud yet"); return; }
+    const p = pair = { id: toHex(crypto.getRandomValues(new Uint8Array(8))), asks: 0 };
+    $("pairCode").value = ""; $("pairCode").disabled = true; $("pairRetry").hidden = true;
+    pairSay("Asking the fridge for a code…");
+    if (!$("pairDlg").open) $("pairDlg").showModal();
+    p.me = await cs.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    p.pub = new Uint8Array(await cs.exportKey("raw", p.me.publicKey));
+    if (pair !== p) return;
+    const ask = () => {
+      if (pair !== p || p.key) return;
+      if (++p.asks > 5) { stopPair("The fridge didn't answer. Check that it is on, then try again."); return; }
+      pairPub(`hello ${p.id} ${toHex(p.pub)}`);
+    };
+    ask(); p.timer = setInterval(ask, 3000);
+  }
+  async function onPairReply(msg) {
+    const p = pair, [word, id, rest] = msg.split(" ");
+    if (!p || id !== p.id) return;
+    if (word === "busy") { stopPair("Somebody is using the fridge's keypad, or another phone is connecting. Try again in a minute."); return; }
+    if (word === "wait") { stopPair(`The fridge is not giving codes right now. Try again in ${Math.max(1, Math.ceil(rest / 60))} min.`); return; }
+    if (word === "code") {
+      if (p.peer) { if (p.peer !== rest) { pairPub(`try ${p.id} 00`); stopPair("Two different answers came back, so this isn't safe. Try again."); } return; }
+      if (!/^04[0-9a-f]{128}$/.test(rest || "")) return;
+      p.peer = rest;
+      const peer = unHex(rest);
+      const theirs = await cs.importKey("raw", peer, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      const shared = await cs.deriveBits({ name: "ECDH", public: theirs }, p.me.privateKey, 256);
+      const mac = await cs.importKey("raw", shared, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      p.key = await aesKey(await cs.sign("HMAC", mac, join(enc.encode(`FrostGuard pair|${cfg.devId}|${p.id}|`), p.pub, peer)));
+      if (pair !== p) return;
+      pairSay("Type the 6-digit code from the fridge's screen.");
+      $("pairCode").disabled = false; $("pairCode").focus();
+    } else if (word === "re" && p.key) {
+      let text;
+      try { text = await unlock(p.key, "re", unHex(rest)); } catch { return; }       // not from the fridge
+      if (pair !== p) return;
+      if (/^ok [0-9a-f]{64}$/.test(text)) {
+        clearInterval(p.timer); pair = null;
+        saveKey(cfg.devId, text.slice(3));
+        $("pairDlg").close();
+        toast("Connected to your fridge");
+        connect();
+      } else if (text.startsWith("no ")) {
+        pairSay(`Wrong code. ${text.slice(3)} ${text === "no 1" ? "try" : "tries"} left.`, true);
+        $("pairCode").value = ""; $("pairCode").disabled = false; $("pairCode").focus();
+      } else stopPair("This code has ended. Ask for a new one.");
+    }
+  }
+  $("pairCode").oninput = async () => {
+    const box = $("pairCode"), p = pair, code = box.value = box.value.replace(/\D/g, "").slice(0, 6);
+    if (code.length < 6 || !p || !p.key) return;
+    box.disabled = true; pairSay("Checking…");
+    pairPub(`try ${p.id} ${toHex(await lock(p.key, "try", code))}`);
+  };
+  $("pairRetry").onclick = () => startPair();
+  $("pairClose").onclick = () => $("pairDlg").close();
+  $("pairDlg").addEventListener("close", async () => {
+    const p = pair;
+    if (!p) return;
+    stopPair();
+    if (p.key) pairPub(`try ${p.id} ${toHex(await lock(p.key, "try", "bye"))}`);
+  });
+  $("pairBtn").onclick = () => startPair();
+
+  // ---- what the fridge sends ----
+  async function readMessage(t, topic, buf) {
+    const use = Object.keys(t).find(k => t[k] === topic);
+    if (!use || !buf.length) return;
+    if (use === "pairr") { await onPairReply(dec.decode(buf)); return; }
+    if (use === "online") { deviceOnline = dec.decode(buf) === "1"; render(); return; }
+    let msg;
+    if (buf[0] === 1) {
+      try { if (!linkKey) throw 0; msg = await unlock(linkKey, use, buf.slice(1)); }
+      catch {
+        if (use === "state" && Date.now() - lastOpened > 6000) { locked = true; oldFw = false; render(); if (wantPair) startPair(); }
+        return;
+      }
+      lastOpened = Date.now(); locked = oldFw = wantPair = false;
+      if (use === "event") {                       // the same message can't count twice
+        const mark = toHex(buf.slice(1, 13));
+        if (seenEvents.includes(mark)) return;
+        seenEvents.unshift(mark); seenEvents.length = Math.min(seenEvents.length, 60);
+      }
+    } else {
+      if (use === "moved") return;
+      if (linkKey) { if (use === "state") { oldFw = true; render(); } return; }      // never trust unlocked messages again
+      wantPair = false;
+      msg = dec.decode(buf);
+    }
+    if (use === "moved") {                         // the fridge got a new Device ID: follow it
+      if (!/^[a-z0-9-]{4,24}$/.test(msg) || msg === cfg.devId) return;
+      saveKey(msg, savedKey(cfg.devId));
+      cfg.devId = msg; store.set(K("cfg"), cfg); $("devId").value = msg; $("newId").value = "";
+      logEvent("⚙", `the Device ID is now ${msg}`); toast(`New Device ID: ${msg}`);
+      connect();
+      return;
+    }
+    const next = JSON.parse(msg);
+    if (use === "state") {
+      if (next.bt && state && state.bt) {          // somebody sending old messages again?
+        if (next.bt !== state.bt) { if (oldBoots.has(next.bt)) return; oldBoots.add(state.bt); }
+        else if (next.up < state.up) return;
+      }
+      diff(next); state = prev = next; receivedAt = Date.now();
+      if (Math.abs(Date.now() / 1000 - (next.ts || 0)) < 30) deviceOnline = true;
+      render(); renderSlow();
+    }
+    else if (use === "hist") { hist = next; chartSig = ""; renderSlow(); }
+    else if (use === "data") { diffData(next); data = prevData = next; renderKitchen(); }
+    else if (use === "event" && !(next.ts && state && state.bt && state.ts && Math.abs(next.ts - state.ts) > 120)) onEvent(next);
+  }
+  function renderLink() {
+    const show = locked || oldFw;
+    $("linkBanner").classList.toggle("show", show);
+    if (show) {
+      $("linkText").innerHTML = locked ? "🔐 <b>This phone isn't connected yet.</b> Get a 6-digit code on the fridge's screen."
+        : "⚠️ <b>This fridge sends unprotected messages.</b> If you put older firmware on it yourself, tap Disconnect this phone in Settings.";
+      $("pairBtn").hidden = !locked;
+    }
+    $("oldAppBanner").classList.toggle("show", !!(window.FrostGuardApp && !window.FrostGuardApp.setKey && state && state.bt));
+    $("forgetBtn").hidden = !savedKey(cfg.devId);
+    $("idCard").hidden = !(state && state.bt);
+  }
 
   // ================= home or store? =================
   // The fridge's version ends in H (home) or S (store). Older versions have no letter.
@@ -696,6 +876,9 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   // the big line at the top of Home
   function renderHero(live, age) {
     let cls = "", title = "Looking for your fridge", sub = "Make sure it is switched on and connected to WiFi.";
+    if (!cfg.devId) { title = "Add your fridge"; sub = "Open Settings and type the Device ID from your fridge."; }
+    else if (locked && !state) { title = "Connect this phone"; sub = "Your fridge is online. It shows a 6-digit code when you tap Get code."; }
+    else
     if (state && !live) { title = "Your fridge is offline"; sub = "Check its power and WiFi. These are the last numbers it sent."; }
     else if (state) {
       const name = d => DOOR_NAMES[d.t] || d.t;
@@ -709,9 +892,10 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     }
     $("hero").className = "hero " + cls;
     $("helpBtn").hidden = live;
-    const cs = live ? "Connected. Everything is working." : !(client && client.connected) ? "This phone can't reach the cloud yet."
+    const cst = !cfg.devId ? "No fridge yet. Type its Device ID below." : live ? "Connected. Everything is working." : !(client && client.connected) ? "This phone can't reach the cloud yet."
+      : locked ? "The fridge is there. This phone still needs the 6-digit code from its screen."
       : state ? "Cloud is fine, but the fridge has gone offline." : `Cloud is fine, but nothing has come from “${cfg.devId}” yet. Check the ID.`;
-    if ($("connState").textContent !== cs) $("connState").textContent = cs;
+    if ($("connState").textContent !== cst) $("connState").textContent = cst;
     if ($("heroTitle").textContent !== title) $("heroTitle").textContent = title;
     if ($("heroSub").textContent !== sub) $("heroSub").textContent = sub;
   }
@@ -722,9 +906,10 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     const live = isLive();
     const dc = $("chipDevice");
     dc.className = "chip " + (live ? "on" : "off");
-    dc.querySelector("span").textContent = live ? "Fridge online" : state ? "Fridge offline" : "Waiting for fridge";
+    dc.querySelector("span").textContent = !cfg.devId ? "No fridge yet" : live ? "Fridge online" : locked ? "Needs code" : state ? "Fridge offline" : "Waiting for fridge";
     renderHero(live, age);
     renderMode();
+    renderLink();
     if (!state) return;
     const alarms = [], ajars = [];
     state.doors.forEach(d => {
@@ -1103,7 +1288,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   $("keyList").innerHTML = keyRows([["A", "Set the fridge alarm time"], ["B", "Set the freezer alarm time"], ["C", "Mute the alarm"], ["D", "Open the menu"],
     ["0", STORE ? "Quick add to the restock list" : "Quick add to the shopping list"], ["#", "Next page on the small screen"], ["*", `${STORE ? "Closed" : "Quiet"} hours. Press C there to turn them off`], ["1", "Hold to shut FrostGuard off or on (v4.0 and later)"], ["5", "Hold for 3 seconds to reset the WiFi"], ["7", "Hold to send a test alert"]]);
   $("menuList").innerHTML = keyRows([["1", STORE ? "Quick add restock" : "Quick add shopping"], ["2", STORE ? "Type a restock item" : "Type a shopping item"], ["3", STORE ? "Restock list" : "Shopping list"], ["4", "Food expiry list"], ["5", "Add a food item"],
-    ["6", "Send a note to the app"], ["7", "Away mode"], ["8", "Lock the keypad"], ["9", "Info: Device ID and connection"]]);
+    ["6", "Send a note to the app"], ["7", "Away mode"], ["8", "Lock the keypad"], ["9", "Info: Device ID and connection. Then 1 = alert channel, 2 = change the ID, 3 = remove all phones"]]);
   $("typeList").innerHTML = keyRows([["2–9", "Letters. Press again for the next one, like an old phone"], ["0", "Space"], ["1", "Full stop, comma and other signs"],
     ["B", "Next letter, for doubles like “ll”"], ["A", "Capital or small letters"], ["*", "Delete, or go back"], ["#", "Save"]]);
   $("helpBtn").onclick = () => { showTab("settings"); $("connectHelp").scrollIntoView(); };
@@ -1192,6 +1377,13 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     } else if (ev.e === "daily" && laptopApp()) {
       logEvent("📊", ev.t);
       notify("📊 Today's fridge report", ev.t, "daily");
+    } else if (ev.e === "paired") {
+      logEvent("🔐", "a new phone was connected");
+      notify("🔐 A new phone was connected", "Not you? Open Settings and tap Remove all phones.", "paired", true);
+    } else if (ev.e === "unpair") {
+      logEvent("🔐", "all phones were removed"); saveKey(cfg.devId, ""); connect();
+    } else if (ev.e === "idbad") {
+      toast(`Can't use ${ev.t}. Another fridge may have it.`);
     } else if (ev.e === "off") {
       logEvent("⏻", "FrostGuard was switched off at the fridge");
     }
@@ -1200,14 +1392,25 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   // ================= MQTT =================
   const topics = () => {
     const b = `sfos/${cfg.devId}/`;
-    return { state: b + "state", online: b + "online", hist: b + "hist", data: b + "data", event: b + "event" };
+    return { state: b + "state", online: b + "online", hist: b + "hist", data: b + "data", event: b + "event", pairr: b + "pairr", moved: b + "moved" };
   };
-  function connect() {
+  async function connect() {
+    const me = ++session;
+    if (pair) $("pairDlg").close();
     if (client) { try { client.end(true); } catch {} }
     state = prev = hist = data = prevData = null; deviceOnline = null; chartSig = kitchenSig = "";
+    linkKey = null; locked = oldFw = false; lastOpened = 0; oldBoots.clear();
     $("doors").innerHTML = "";
-    $("devLabel").textContent = cfg.devId;
-    if (window.FrostGuardApp) window.FrostGuardApp.setFridge(cfg.devId);
+    $("devLabel").textContent = cfg.devId || "No fridge yet";
+    if (!cfg.devId) { client = null; $("chipBroker").className = "chip"; renderLink(); render(); return; }
+    const hex = savedKey(cfg.devId);
+    if (window.FrostGuardApp) {
+      if (window.FrostGuardApp.setKey) window.FrostGuardApp.setKey(cfg.devId, hex);
+      window.FrostGuardApp.setFridge(cfg.devId);
+    }
+    renderLink();
+    if (hex && cs) linkKey = await aesKey(unHex(hex));
+    if (me !== session) return;
     const bc = $("chipBroker"); bc.className = "chip off";
     if (typeof mqtt === "undefined") { toast("Can't load MQTT library – check internet"); return; }
     client = mqtt.connect(cfg.broker, { clientId: `${cfg.devId}-app-${Math.random().toString(16).slice(2, 8)}`, reconnectPeriod: 3000, connectTimeout: 8000, clean: true });
@@ -1216,15 +1419,9 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     client.on("reconnect", () => bc.className = "chip");
     client.on("close", () => bc.className = "chip off");
     client.on("error", e => console.warn("MQTT", e));
-    client.on("message", (topic, buf) => {
-      const msg = buf.toString();
-      try {
-        if (topic === t.online) { deviceOnline = msg === "1"; render(); }
-        else if (topic === t.state) { const next = JSON.parse(msg); diff(next); state = prev = next; receivedAt = Date.now(); if (Math.abs(Date.now() / 1000 - (next.ts || 0)) < 30) deviceOnline = true; render(); renderSlow(); }
-        else if (topic === t.hist) { hist = JSON.parse(msg); chartSig = ""; renderSlow(); }
-        else if (topic === t.data) { const next = JSON.parse(msg); diffData(next); data = prevData = next; renderKitchen(); }
-        else if (topic === t.event) onEvent(JSON.parse(msg));
-      } catch (e) { console.warn("bad message on", topic, e); }
+    client.on("message", (topic, buf) => {         // one after the other, in the right order
+      const box = new Uint8Array(buf);
+      inbox = inbox.then(() => me === session ? readMessage(t, topic, box) : null).catch(e => console.warn("bad message on", topic, e));
     });
   }
 
@@ -1254,10 +1451,10 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   };
 
   // ================= share with family =================
-  $("shareBtn").onclick = () => showQr(`${location.origin}${location.pathname}?id=${encodeURIComponent(cfg.devId)}`,
-    "Scan to connect", "Opens the website, already connected to this fridge.");
+  $("shareBtn").onclick = () => !cfg.devId ? toast("Add your fridge first") : showQr(`${location.origin}${location.pathname}?id=${encodeURIComponent(cfg.devId)}`,
+    "Scan to connect", "Opens the website. Then type the 6-digit code from the fridge.");
   $("appQrBtn").onclick = () => showQr(new URL(STORE ? "FrostGuard-Store.apk" : "FrostGuard.apk", location.href.split(/[?#]/)[0]).href,
-    `Get ${NAME}`, `After installing, open Settings in the app and type this Device ID: ${cfg.devId}`);
+    `Get ${NAME}`, `After installing, open Settings in the app and type ${cfg.devId ? "this Device ID: " + cfg.devId : "the Device ID from your fridge"}`);
   function showQr(url, title, note) {
     $("qrTitle").textContent = title; $("qrNote").textContent = note;
     $("shareLink").value = url;
@@ -1276,9 +1473,19 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   $("clearLog").onclick = () => { events = []; store.set(K("log"), events); renderLog(); };
   $("devId").value = cfg.devId; $("broker").value = cfg.broker;
   $("saveSettings").onclick = () => {
+    if (!/^[^\/+#\s]{3,31}$/.test($("devId").value.trim())) { toast("Type the Device ID from your fridge"); $("devId").focus(); return; }
     cfg = { devId: $("devId").value.trim() || DEFAULTS.devId, broker: $("broker").value.trim() || DEFAULTS.broker };
-    store.set(K("cfg"), cfg); toast("Saved – reconnecting"); connect();
+    store.set(K("cfg"), cfg); wantPair = true; toast("Saved – connecting"); connect();
   };
+  $("newIdBtn").onclick = () => {
+    const id = $("newId").value.trim().toLowerCase().replace(/ +/g, "-");
+    if (!/^[a-z0-9][a-z0-9-]{2,22}[a-z0-9]$/.test(id)) { toast("Use 4 to 24 small letters, digits or -"); return; }
+    if (id === cfg.devId) { toast("That is the ID it has now"); return; }
+    if (send(`id ${id}`)) toast("Checking that nobody else uses it…");
+  };
+  $("unpairBtn").onclick = () => { if (confirm("Remove all phones, this one too? Everyone needs a new code from the fridge.")) send("unpair") && toast("Removing phones…"); };
+  $("forgetBtn").onclick = () => { if (confirm("Disconnect this phone? You need a new code to connect it again.")) { saveKey(cfg.devId, ""); connect(); } };
+  window.addEventListener("storage", e => { if (e.key === "fg.keys" && !linkKey && savedKey(cfg.devId)) connect(); });      // the other app got the key
 
   let deferred = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("installBtn").style.display = "inline-block"; });
@@ -1297,7 +1504,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   updateNotifBtn(); renderLog(); renderNotes(); connect();
   showTab(store.get(K("tab"), "home"));
-  if (joinedShared) toast("Connected to the shared fridge");
+  if (cameByLink) wantPair = true;                 // asks for the code if this phone has no key yet
+  if (joinedShared) toast("Connecting to the shared fridge");
   setInterval(render, 250);
   sayOpen();
   setInterval(sayOpen, 20000);
