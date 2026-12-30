@@ -1,14 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="home">
 <head>
 <meta charset="utf-8">
+<script>if (location.pathname.endsWith("/")) location.replace("index.html" + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FrostGuard</title>
+<title>FrostGuard Home</title>
 <meta name="description" content="Live door timers, alarms, shopping list and food expiry for your FrostGuard fridge">
 <meta name="theme-color" content="#0A0F27">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="FrostGuard Home">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +21,7 @@
 :root{
   color-scheme:dark;
   --bg:rgba(10,15,39,.5); --card:rgba(24,28,64,.62); --ink:#F3EEE4; --muted:#C9D3E3; --line:rgba(255,255,255,.14);
-  --ice:#F2A65A; --ice-soft:rgba(242,166,90,.18); --peach:#FFC48C; --dark:#1A1206;
+  --ice:#F2A65A; --ice-soft:rgba(242,166,90,.18); --peach:#FFC48C; --dark:#1A1206; --ice-deep:#E88B42; --glow:242,166,90;
   --ok:#5FD69B; --ok-soft:rgba(76,195,138,.18); --warn:#F5D547; --warn-soft:rgba(245,213,71,.15);
   --bad:#FF7A7D; --bad-soft:rgba(229,72,77,.24); --track:rgba(255,255,255,.13);
   --fr:#F2A65A; --fz:#8DB0FF; --grid:rgba(255,255,255,.1);
@@ -59,7 +61,7 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .brand h1{font-size:25px;line-height:1.1;margin:0;font-weight:700;background:linear-gradient(90deg,#FFF3E2,#F2A65A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{display:block;color:var(--muted);font-size:13px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:var(--ice-soft);border:1px solid rgba(242,166,90,.5);color:var(--peach)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:var(--ice-soft);border:1px solid rgba(var(--glow),.5);color:var(--peach)}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
 .chip.on{background:var(--ok-soft);border-color:rgba(76,195,138,.5);color:#CFF5DF}
 .chip.on .dot{background:var(--ok)}
@@ -72,9 +74,9 @@ header{display:flex;align-items:center;gap:10px;justify-content:space-between;fl
 .hero.ok h2{color:#CFF5DF} .hero.open h2{color:var(--peach)} .hero.alarm h2{color:#FFB9BA}
 
 button{font:inherit;cursor:pointer;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);padding:10px 16px;min-height:44px;font-weight:700;transition:border-color .2s,box-shadow .2s}
-button:hover{border-color:#F2A65A;box-shadow:0 0 16px rgba(242,166,90,.35)}
+button:hover{border-color:var(--ice);box-shadow:0 0 16px rgba(var(--glow),.35)}
 button:active{transform:scale(.98)}
-button.primary,a.btn{background:linear-gradient(90deg,#E88B42,#F2A65A);border-color:transparent;color:var(--dark);box-shadow:0 0 20px rgba(242,166,90,.35)}
+button.primary,a.btn{background:linear-gradient(90deg,var(--ice-deep),var(--ice));border-color:transparent;color:var(--dark);box-shadow:0 0 20px rgba(var(--glow),.35)}
 button.danger{background:#FF8A8D;border-color:transparent;color:#2B0709}
 button.ghost{background:transparent}
 button.small{padding:6px 12px;font-size:14px;min-height:40px}
@@ -89,7 +91,7 @@ select{font-weight:700;padding:9px 12px;min-height:44px;border-radius:14px;borde
 .banner.show{display:flex}
 .banner.alarm{background:#5B1F35;border-color:var(--bad);animation:pulse 1.2s ease-in-out infinite}
 .banner.alarm b{color:#FFD0D1}
-.banner.info{background:var(--ice-soft);border-color:rgba(242,166,90,.5)}
+.banner.info{background:var(--ice-soft);border-color:rgba(var(--glow),.5)}
 .banner.warn{background:var(--warn-soft);border-color:rgba(245,213,71,.6)}
 @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,122,125,.25)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
@@ -109,7 +111,7 @@ select{font-weight:700;padding:9px 12px;min-height:44px;border-radius:14px;borde
 .door-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .door-head h2{margin:0;font-size:22px}
 .pill{font-size:14px;font-weight:700;padding:5px 13px;border-radius:20px;background:var(--ok-soft);color:#CFF5DF;border:1px solid rgba(76,195,138,.5)}
-.pill.open{background:var(--ice-soft);color:var(--peach);border-color:rgba(242,166,90,.5)}
+.pill.open{background:var(--ice-soft);color:var(--peach);border-color:rgba(var(--glow),.5)}
 .pill.warn{background:var(--warn-soft);color:#FBE98F;border-color:rgba(245,213,71,.5)}
 .pill.alarm{background:var(--bad-soft);color:#FFC2C3;border-color:var(--bad)}
 .pill.unknown{background:var(--track);color:var(--muted);border-color:transparent}
@@ -193,18 +195,18 @@ details summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--peach)
 .ctl-row b,.stack>div>b{display:block;font-family:var(--title);font-weight:600;font-size:18px}
 .ctl-row small{color:var(--muted);font-size:14px;display:block}
 .ctl-row label:not(.switch){display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
-input[type=range]{width:100%;height:32px;accent-color:#F2A65A}
+input[type=range]{width:100%;height:32px;accent-color:var(--ice)}
 .switch{position:relative;width:54px;height:32px;flex:none}
 .switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
 .switch span{position:absolute;inset:0;background:rgba(255,255,255,.2);border-radius:20px;transition:background .2s}
 .switch span:before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.switch input:checked+span{background:#F2A65A}
+.switch input:checked+span{background:var(--ice)}
 .switch input:checked+span:before{transform:translateX(22px)}
 .switch input:focus-visible+span{outline:3px solid var(--peach);outline-offset:2px}
 .qpill{font:700 13px 'Nunito Sans',Arial,sans-serif;padding:3px 10px;border-radius:20px;background:var(--ice-soft);color:var(--peach);margin-left:6px}
 .pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
 .pages label{display:flex;align-items:center;gap:10px;font-size:15px;min-height:40px}
-.pages input{width:22px;height:22px;flex:none;accent-color:#F2A65A}
+.pages input{width:22px;height:22px;flex:none;accent-color:var(--ice)}
 .pinbox{letter-spacing:.5em;font-size:22px;font-weight:700;text-align:center;max-width:150px}
 a.btn{display:inline-block;text-align:center;text-decoration:none;font-weight:700;border-radius:16px;padding:12px 16px}
 a.btn.disabled{opacity:.5;pointer-events:none}
@@ -223,7 +225,7 @@ nav.tabs{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:mi
 nav.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
 nav.tabs button{border:0;background:transparent;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;color:var(--ink);position:relative;border-radius:14px;box-shadow:none}
 nav.tabs button .ic{font-size:21px;line-height:1.3}
-nav.tabs button.on{color:var(--peach);background:var(--ice-soft);text-shadow:0 0 12px rgba(242,166,90,.7)}
+nav.tabs button.on{color:var(--peach);background:var(--ice-soft);text-shadow:0 0 12px rgba(var(--glow),.7)}
 nav.tabs .nb{position:absolute;top:2px;right:calc(50% - 26px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#FF8A8D;color:#2B0709;font-size:12px;font-weight:700;text-shadow:none;display:flex;align-items:center;justify-content:center}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#FFF3E2;color:#1E2A44;padding:11px 18px;border-radius:18px;font-weight:700;font-size:15px;transition:transform .2s,opacity .2s;z-index:130;max-width:calc(100% - 32px);opacity:0;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
@@ -262,6 +264,11 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 .steps li{padding:5px 0 5px 4px}
 .steps li::marker{color:var(--peach);font-weight:700}
 .hero button{margin-top:14px}
+
+/* the Store app: teal instead of orange */
+[data-app=store]{--ice:#4CC9C0;--ice-soft:rgba(76,201,192,.18);--peach:#A5EFE7;--dark:#06211F;--ice-deep:#2FA79F;--glow:76,201,192;--fr:#4CC9C0;--fz:#F2A65A}
+[data-app=store] .logo{background:#1E9E96;box-shadow:0 0 26px rgba(76,201,192,.5)}
+[data-app=store] .brand h1{background-image:linear-gradient(90deg,#E9FFFC,#4CC9C0)}
 </style>
 </head>
 <body>
@@ -270,7 +277,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   <header>
     <div class="brand">
       <span class="logo"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.500l3.500-1L5.700 6M21 13.500l-3.500 1 .8 3.500M3 13.500l3.500 1-.8 3.500M21 10.500l-3.500-1 .8-3.500"/></svg></span>
-      <div><h1>FrostGuard</h1><small id="devLabel">–</small></div>
+      <div><h1 data-store="FrostGuard Store">FrostGuard Home</h1><small id="devLabel">–</small></div>
     </div>
     <div class="chips">
       <span class="chip" id="chipBroker"><i class="dot"></i>Cloud</span>
@@ -281,6 +288,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 
   <div class="banner alarm" id="banner"><div id="bannerText"></div><button class="danger" id="muteBtn">Mute</button></div>
   <div class="banner warn" id="ajarBanner"><div id="ajarText"></div></div>
+  <div class="banner info" id="modeBanner"><div id="modeText"></div><a class="btn" id="modeLink">Open it</a></div>
   <div class="banner info" id="awayBanner"><div>🧳 <b>Away mode is on.</b> You'll get an alert if a door opens.</div><button class="small" id="awayOffBtn">Turn off</button></div>
 
   <!-- ================= HOME ================= -->
@@ -315,7 +323,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   <div data-tab="kitchen" hidden>
     <div class="grid">
       <section class="card">
-        <div class="head"><h3>🛒 Shopping list</h3><button class="small ghost" id="shopClear">Clear all</button></div>
+        <div class="head"><h3 data-store="📦 Restock list">🛒 Shopping list</h3><button class="small ghost" id="shopClear">Clear all</button></div>
         <form class="row" id="shopForm"><input class="input" id="shopInput" maxlength="20" placeholder="Add item…" autocomplete="off" style="flex:1"><button class="primary">Add</button></form>
         <ul class="list" id="shopList" style="margin-top:6px"></ul>
         <div class="muted" style="margin-top:10px">Quick add:</div>
@@ -328,21 +336,21 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
         </details>
       </section>
       <section class="card">
-        <div class="head"><h3>🥛 Food expiry</h3><span class="muted" id="foodCount"></span></div>
+        <div class="head"><h3 data-store="🏷️ Stock expiry">🥛 Food expiry</h3><span class="muted" id="foodCount"></span></div>
         <form class="stack" id="foodForm">
-          <input class="input" id="foodName" maxlength="20" placeholder="Food name (e.g. Milk)" autocomplete="off">
+          <input class="input" id="foodName" maxlength="20" placeholder="Food name (e.g. Milk)" data-store-ph="Product name (e.g. Milk)" autocomplete="off">
           <div class="row"><input class="input" type="date" id="foodDate" style="flex:1"><button class="primary">Add</button></div>
         </form>
         <ul class="list" id="foodList" style="margin-top:6px"></ul>
       </section>
     </div>
-    <div class="section-title">Family</div>
+    <div class="section-title" data-store="Staff">Family</div>
     <div class="grid">
       <section class="card">
         <div class="head"><h3>💬 Message to fridge</h3></div>
         <p class="muted" style="margin:0 0 8px">Shows on the fridge screen until someone presses a key.</p>
         <form class="stack" id="msgForm">
-          <textarea class="input" id="msgInput" maxlength="80" placeholder="e.g. Dinner is in the blue box 🍝"></textarea>
+          <textarea class="input" id="msgInput" maxlength="80" placeholder="e.g. Dinner is in the blue box 🍝" data-store-ph="e.g. Milk delivery at 4 PM 🚚"></textarea>
           <div class="row"><button class="primary">Send</button><button type="button" class="ghost small" id="msgClear">Clear from fridge</button><span class="muted" id="msgLen" style="margin-left:auto">0/80</span></div>
         </form>
         <div class="msgstatus" id="msgStatus"></div>
@@ -391,8 +399,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     <div class="grid">
       <section class="card stack">
         <div class="ctl-row">
-          <div><b>Quiet hours <span class="qpill" id="qNow" hidden>Quiet now</span></b><small>No buzzer in this window. The matrix, screens and phone alerts still work. A door left open 5 min still beeps.</small></div>
-          <label class="switch"><input type="checkbox" id="qOn" aria-label="Quiet hours on"><span></span></label>
+          <div><b><span data-store="Closed hours">Quiet hours</span> <span class="qpill" id="qNow" data-store="Closed now" hidden>Quiet now</span></b><small data-store="When the store is closed. You get an alert if a door opens, and the buzzer still works.">No buzzer in this window. The matrix, screens and phone alerts still work. A door left open 5 min still beeps.</small></div>
+          <label class="switch"><input type="checkbox" id="qOn" aria-label="Turn these hours on"><span></span></label>
         </div>
         <div class="ctl-row">
           <label>From <select id="qStart"></select></label>
@@ -420,18 +428,18 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     <div class="section-title">Fridge screen (OLED)</div>
     <div class="grid">
       <section class="card stack">
-        <div><b>Pages to rotate</b><div class="muted">Shopping and food pages only show when they have items.</div></div>
+        <div><b>Pages to rotate</b><div class="muted">The list and expiry pages only show when they have items.</div></div>
         <div class="pages" id="pages"></div>
         <div class="ctl-row"><label>Change page every <select id="oRot"></select></label></div>
         <div class="ctl-row"><div><b>Big clock only</b><small>Just a large clock when doors are closed.</small></div>
           <label class="switch"><input type="checkbox" id="oBig"><span></span></label></div>
         <div class="ctl-row"><label>Screensaver <select id="oSaver">
-          <option value="0">Off</option><option value="1">At night (quiet hours)</option><option value="2">Whenever idle 2 min</option></select></label></div>
+          <option value="0">Off</option><option value="1" data-store="When closed">At night (quiet hours)</option><option value="2">Whenever idle 2 min</option></select></label></div>
         <div class="row"><button class="primary" id="oSave">Save screen settings</button></div>
       </section>
       <section class="card stack">
         <div class="ctl-row"><div><b>🔒 Child lock</b><small id="pinState">–</small></div></div>
-        <p class="muted" style="margin:0">A 4-digit PIN protects alarm limits, quiet hours, away mode and WiFi reset on the fridge keypad. Shopping, food and notes stay open for everyone.</p>
+        <p class="muted" style="margin:0">A 4-digit PIN protects alarm limits, quiet hours, away mode and WiFi reset on the fridge keypad. The lists and notes stay open for everyone.</p>
         <div class="row"><input class="input pinbox" id="pinInput" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"><button class="primary" id="pinSet">Set PIN</button><button id="pinOff">Remove PIN</button></div>
       </section>
     </div>
@@ -445,7 +453,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
         <ol class="steps">
           <li>Switch the fridge on. If it has no WiFi, hold <b>5</b> on the keypad for 3 seconds.</li>
           <li>On a phone, join the WiFi <b>FridgeOS-Setup</b>. The password is <b>fridge123</b>.</li>
-          <li>Tap <b>Configure WiFi</b> and pick a <b>2.4 GHz</b> network or hotspot. If no page opens, go to <b>192.168.4.1</b>.</li>
+          <li>Tap <b>Configure WiFi</b> and pick a <b>2.4 GHz</b> network or hotspot. If no page opens, go to <b>192.168.4.1</b>. If it asks <b>Use this WiFi for</b>, choose <b data-store="Store">Home</b>.</li>
           <li>On the keypad press <b>D</b>, then <b>9</b>. Wait until it says <b>App linked</b>.</li>
           <li>Type the <b>ID</b> from that screen into Device ID here, then tap Save &amp; reconnect.</li>
         </ol>
@@ -458,14 +466,19 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
         <div class="row"><button class="primary" id="saveSettings">Save &amp; reconnect</button><button id="notifBtn">Enable alerts</button></div>
       </section>
       <section class="card stack">
-        <h3>👨‍👩‍👧 Share with family</h3>
-        <p class="muted" style="margin:0">Family members scan the QR code, open the link and install the app. It connects to this fridge automatically.</p>
+        <h3 data-store="👥 Share with staff">👨‍👩‍👧 Share with family</h3>
+        <p class="muted" style="margin:0"><span data-store="Staff">Family members</span> scan the QR code, open the link and install the app. It connects to this fridge automatically.</p>
         <div class="row"><button class="primary" id="shareBtn">Show QR code</button></div>
       </section>
       <section class="card stack">
-        <h3>Get the Android app</h3>
+        <h3 data-store="Get the Android Store app">Get the Android Home app</h3>
         <p class="muted" style="margin:0">Door alarms on your phone, even when the app is closed. Scan the code with an Android phone to download it.</p>
         <div class="row"><button class="primary" id="appQrBtn">Show app QR code</button></div>
+      </section>
+      <section class="card stack" id="otherCard">
+        <h3 data-store="FrostGuard Home">FrostGuard Store</h3>
+        <p class="muted" style="margin:0" data-store="The app for a fridge at home, with its own colour, history and wording.">The app for a fridge in a shop, with a restock list and closed hours.</p>
+        <div class="row"><a class="btn" id="otherLink" data-store="Open the Home app">Open the Store app</a></div>
       </section>
       <section class="card stack">
         <div class="ctl-row"><div><b>Firmware</b><small id="fwInfo">waiting for fridge…</small></div></div>
@@ -496,8 +509,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
 </div>
 
 <nav class="tabs" aria-label="Sections"><div class="in">
-  <button data-goto="home" class="on"><span class="ic">🏠</span>Home</button>
-  <button data-goto="kitchen"><span class="ic">🛒</span>Kitchen<span class="nb" id="kitchenBadge" hidden></span></button>
+  <button data-goto="home" class="on"><span class="ic" data-store="🚪">🏠</span><span data-store="Doors">Home</span></button>
+  <button data-goto="kitchen"><span class="ic" data-store="📦">🛒</span><span data-store="Stock">Kitchen</span><span class="nb" id="kitchenBadge" hidden></span></button>
   <button data-goto="stats"><span class="ic">📊</span>Stats</button>
   <button data-goto="controls"><span class="ic">🎛️</span>Controls</button>
   <button data-goto="settings"><span class="ic">⚙️</span>Settings</button>
@@ -524,24 +537,33 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
-  let cfg = Object.assign({}, DEFAULTS, store.get("sfos.cfg", {}));
+  // Which app is this? Home and Store keep their own history, notes and settings.
+  const APP = document.documentElement.dataset.app, STORE = APP === "store";
+  const OTHER = STORE ? "home" : "store", NAME = STORE ? "FrostGuard Store" : "FrostGuard Home";
+  const PAGE_OF = { home: "index.html", store: "store.html" };
+  const K = k => (STORE ? "sfstore." : "sfos.") + k;
+  if (STORE) {
+    document.querySelectorAll("[data-store]").forEach(el => el.textContent = el.dataset.store);
+    document.querySelectorAll("[data-store-ph]").forEach(el => el.placeholder = el.dataset.storePh);
+  }
+  let cfg = Object.assign({}, DEFAULTS, store.get("sfos.cfg", {}), store.get(K("cfg"), {}));   // a new Store app starts with the fridge from Home
   const DOOR_NAMES = { FR: "Fridge", FZ: "Freezer" };
   const TUNES = ["Classic beep", "Chirp", "Melody", "Siren"];
-  const PAGES = ["Clock", "Today", "Opens per hour", "Fridge score", "Shopping list", "Food expiry", "Network"];
+  const PAGES = ["Clock", "Today", "Opens per hour", "Fridge score", STORE ? "Restock list" : "Shopping list", STORE ? "Stock expiry" : "Food expiry", "Network"];
 
   // shared link: ?id=<device id> connects this phone to the same fridge
   const qp = new URLSearchParams(location.search);
   let joinedShared = false;
   if (qp.get("id")) {
     const id = qp.get("id").trim().slice(0, 31);
-    if (id && id !== cfg.devId) { cfg.devId = id; store.set("sfos.cfg", cfg); joinedShared = true; }
+    if (id && id !== cfg.devId) { cfg.devId = id; store.set(K("cfg"), cfg); joinedShared = true; }
     history.replaceState(null, "", location.pathname);
   }
 
   let client = null, state = null, receivedAt = 0, deviceOnline = null, prev = null;
   let hist = null, data = null, prevData = null;
-  let events = store.get("sfos.log", []);
-  let notes = store.get("sfos.notes", []);
+  let events = store.get(K("log"), []);
+  let notes = store.get(K("notes"), []);
   let weekMode = "opens", chartSig = "", kitchenSig = "", qDirty = false, brDragging = false, oDirty = false;
   const editing = {};
 
@@ -562,11 +584,35 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   const scoreColor = s => s >= 90 ? "var(--ok)" : s >= 70 ? "var(--ice)" : s >= 50 ? "var(--warn)" : "var(--bad)";
   const scoreWord = s => s >= 90 ? "Great" : s >= 70 ? "Good" : s >= 50 ? "OK" : "Poor";
 
+  // ================= home or store? =================
+  // The fridge's version ends in H (home) or S (store). Older versions have no letter.
+  const modeOf = s => { const c = String(s && s.fw || "").slice(-1); return c === "H" ? "home" : c === "S" ? "store" : null; };
+  const wrongMode = () => { const m = modeOf(state); return !!m && m !== APP; };
+  // Is the other app there to take care of its own alerts?
+  function otherThere() {
+    const app = window.FrostGuardApp;
+    if (app) return !!app.otherInstalled && app.otherInstalled();
+    const o = store.get("fg.open." + OTHER, null);
+    return !!o && o.id === cfg.devId && Date.now() - o.t < 150000;
+  }
+  const leaveIt = () => wrongMode() && otherThere();
+  const place = () => (modeOf(state) || APP) === "store" ? "Store: " : "";
+  const sayOpen = () => store.set("fg.open." + APP, { id: cfg.devId, t: Date.now() });
+  function renderMode() {
+    const wrong = !!state && wrongMode();
+    $("modeBanner").classList.toggle("show", wrong);
+    if (!wrong) return;
+    const m = OTHER === "store" ? "Store" : "Home", html = `🔁 <b>This fridge is in ${m} mode now.</b> Use the FrostGuard ${m} app for it.`;
+    if ($("modeText").innerHTML !== html) $("modeText").innerHTML = html;
+  }
+  $("modeLink").href = $("otherLink").href = PAGE_OF[OTHER];
+  $("modeLink").hidden = $("otherCard").hidden = !!window.FrostGuardApp;      // on Android they are two separate apps
+
   // ================= tabs =================
   function showTab(t) {
     document.querySelectorAll("[data-tab]").forEach(el => el.hidden = el.dataset.tab !== t);
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.goto === t));
-    store.set("sfos.tab", t);
+    store.set(K("tab"), t);
     window.scrollTo(0, 0);
     chartSig = "";
     if (state) renderSlow();
@@ -677,6 +723,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     dc.className = "chip " + (live ? "on" : "off");
     dc.querySelector("span").textContent = live ? "Fridge online" : state ? "Fridge offline" : "Waiting for fridge";
     renderHero(live, age);
+    renderMode();
     if (!state) return;
     const alarms = [], ajars = [];
     state.doors.forEach(d => {
@@ -700,7 +747,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     if (!state) return;
     renderScore();
     renderControls();
-    const tab = store.get("sfos.tab", "home");
+    const tab = store.get(K("tab"), "home");
     if (tab === "stats") { renderCharts(); renderReport(); }
     renderKitchen();
     const sun = new Date().getDay() === 0;
@@ -886,7 +933,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       const food = data.food || [];
       $("foodList").innerHTML = food.length ? food.map((f, i) =>
         `<li><span class="name">${esc(f[1])}</span>${foodBadge(f[0])}<button class="small ghost" data-fooddel="${i}" aria-label="Remove ${esc(f[1])}">✕</button></li>`).join("")
-        : `<li class="empty">No food tracked. Add items with their expiry date.</li>`;
+        : `<li class="empty">${STORE ? "Nothing tracked. Add products with their expiry date." : "No food tracked. Add items with their expiry date."}</li>`;
       $("foodCount").textContent = food.length ? `${food.length} item${food.length === 1 ? "" : "s"}` : "";
       const m = data.msg || {};
       $("msgStatus").innerHTML = !m.t ? "No message on the fridge."
@@ -908,7 +955,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   };
   $("shopList").onclick = e => { const b = e.target.closest("[data-shopdel]"); if (b && send(`shop del ${b.dataset.shopdel}`)) toast("Ticked off ✓"); };
   $("pickChips").onclick = e => { const b = e.target.closest("[data-pick]"); if (b && !b.classList.contains("have") && send(`shop add ${b.dataset.pick}`)) toast(`Added ${b.dataset.pick}`); };
-  $("shopClear").onclick = () => { if (confirm("Clear the whole shopping list?")) send("shop clear"); };
+  $("shopClear").onclick = () => { if (confirm(`Clear the whole ${STORE ? "restock" : "shopping"} list?`)) send("shop clear"); };
   $("picksSave").onclick = () => {
     const list = $("picksText").value.split("\n").map(s => s.replace(/[|"\\]/g, "").trim().slice(0, 9)).filter(Boolean).slice(0, 24);
     if (!list.length) { toast("Add at least one item"); return; }
@@ -932,7 +979,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     if (v && send(`msg ${v.slice(0, 80)}`)) { $("msgInput").value = ""; $("msgLen").textContent = "0/80"; toast("Sent to the fridge"); logEvent("💬", `message sent: “${v}”`); }
   };
   $("msgClear").onclick = () => send("msg clear") && toast("Message removed");
-  $("notesClear").onclick = () => { notes = []; store.set("sfos.notes", notes); renderNotes(); };
+  $("notesClear").onclick = () => { notes = []; store.set(K("notes"), notes); renderNotes(); };
 
   // ================= controls =================
   for (let h = 0; h < 24; h++) { $("qStart").add(new Option(h12(h), h)); $("qEnd").add(new Option(h12(h), h)); }
@@ -941,10 +988,10 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   function sendQuiet() {
     const a = +$("qStart").value, b = +$("qEnd").value;
     if (a === b) { toast("Start and end must be different"); return; }
-    if (send(`quiet ${a} ${b}`)) { toast(`Quiet ${h12(a)} – ${h12(b)}`); qDirty = false; $("qOn").checked = true; }
+    if (send(`quiet ${a} ${b}`)) { toast(`${STORE ? "Closed" : "Quiet"} ${h12(a)} – ${h12(b)}`); qDirty = false; $("qOn").checked = true; }
   }
   $("qSave").onclick = sendQuiet;
-  $("qOn").onchange = () => { if ($("qOn").checked) sendQuiet(); else if (send("quiet off")) { toast("Quiet hours off"); qDirty = false; } };
+  $("qOn").onchange = () => { if ($("qOn").checked) sendQuiet(); else if (send("quiet off")) { toast(`${STORE ? "Closed" : "Quiet"} hours off`); qDirty = false; } };
   $("awayOn").onchange = () => send($("awayOn").checked ? "away on" : "away off");
   $("awayOffBtn").onclick = () => send("away off") && toast("Away mode off");
   $("br").oninput = () => { brDragging = true; $("brVal").textContent = Math.round($("br").value / 2.55) + "%"; };
@@ -1053,8 +1100,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   ].map(([p, b, t]) => `<li><div class="mx" aria-hidden="true">${mxDots(p)}</div><div><b>${b}</b><span>${t}</span></div></li>`).join("");
   const keyRows = rows => rows.map(([k, b]) => `<li><kbd>${k}</kbd><div>${b}</div></li>`).join("");
   $("keyList").innerHTML = keyRows([["A", "Set the fridge alarm time"], ["B", "Set the freezer alarm time"], ["C", "Mute the alarm"], ["D", "Open the menu"],
-    ["0", "Quick add to the shopping list"], ["#", "Next page on the small screen"], ["*", "Quiet hours. Press C there to turn them off"], ["5", "Hold for 3 seconds to reset the WiFi"]]);
-  $("menuList").innerHTML = keyRows([["1", "Quick add shopping"], ["2", "Type a shopping item"], ["3", "Shopping list"], ["4", "Food expiry list"], ["5", "Add a food item"],
+    ["0", STORE ? "Quick add to the restock list" : "Quick add to the shopping list"], ["#", "Next page on the small screen"], ["*", `${STORE ? "Closed" : "Quiet"} hours. Press C there to turn them off`], ["1", "Hold to shut FrostGuard off or on (v4.0 and later)"], ["5", "Hold for 3 seconds to reset the WiFi"], ["7", "Hold to send a test alert"]]);
+  $("menuList").innerHTML = keyRows([["1", STORE ? "Quick add restock" : "Quick add shopping"], ["2", STORE ? "Type a restock item" : "Type a shopping item"], ["3", STORE ? "Restock list" : "Shopping list"], ["4", "Food expiry list"], ["5", "Add a food item"],
     ["6", "Send a note to the app"], ["7", "Away mode"], ["8", "Lock the keypad"], ["9", "Info: Device ID and connection"]]);
   $("typeList").innerHTML = keyRows([["2–9", "Letters. Press again for the next one, like an old phone"], ["0", "Space"], ["1", "Full stop, comma and other signs"],
     ["B", "Next letter, for doubles like “ll”"], ["A", "Capital or small letters"], ["*", "Delete, or go back"], ["#", "Save"]]);
@@ -1064,7 +1111,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   function logEvent(tag, text, cls = "") {
     events.unshift({ ts: Date.now(), tag, text, cls });
     events = events.slice(0, 120);
-    store.set("sfos.log", events);
+    store.set(K("log"), events);
     renderLog();
   }
   function renderLog() {
@@ -1076,7 +1123,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   async function notify(title, body, tag, urgent = false) {
     if (navigator.vibrate) navigator.vibrate(urgent ? [400, 150, 400, 150, 400] : [250, 120, 250]);
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const opts = { body, icon: "icon-192.png", tag: "sfos-" + tag, renotify: true, requireInteraction: urgent };
+    const opts = { body, icon: STORE ? "store-192.png" : "icon-192.png", tag: K(tag), renotify: true, requireInteraction: urgent, data: { page: PAGE_OF[APP] } };
+    title = place() + title;
     try { const reg = await navigator.serviceWorker?.ready; reg ? reg.showNotification(title, opts) : new Notification(title, opts); } catch {}
   }
   function updateNotifBtn() {
@@ -1089,7 +1137,7 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   $("notifBtn").onclick = async () => { await Notification.requestPermission(); updateNotifBtn(); };
 
   function diff(next) {
-    if (!prev) return;
+    if (!prev || modeOf(prev) !== modeOf(next) || leaveIt()) return;      // a mode change swaps all the numbers
     next.doors.forEach(d => {
       const p = prev.doors.find(x => x.t === d.t);
       if (!p) return;
@@ -1106,29 +1154,31 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
       if (p.l !== d.l) logEvent(d.t, `limit changed to ${d.l}s`);
       if (p.tn !== d.tn && d.tn != null) logEvent(d.t, `alarm tune: ${TUNES[d.tn]}`);
     });
-    if (prev.q && next.q && prev.q.join() !== next.q.join()) logEvent("⚙", next.q[0] ? `quiet hours ${h12(next.q[1])} – ${h12(next.q[2])}` : "quiet hours off");
+    if (prev.q && next.q && prev.q.join() !== next.q.join()) logEvent("⚙", `${STORE ? "closed" : "quiet"} hours ${next.q[0] ? `${h12(next.q[1])} – ${h12(next.q[2])}` : "off"}`);
     if (prev.aw !== next.aw) logEvent("⚙", next.aw ? "away mode on" : "away mode off");
     if (prev.pin !== next.pin) logEvent("🔒", next.pin ? "child-lock PIN set" : "child-lock PIN removed");
     if (prev.fw && next.fw && prev.fw !== next.fw) logEvent("⚙", `firmware updated to v${next.fw}`);
   }
   function diffData(next) {
-    if (!prevData) return;
+    if (!prevData || leaveIt()) return;
     const a = prevData.msg || {}, b = next.msg || {};
     if (b.seen && b.seen !== a.seen && b.t) logEvent("💬", `message seen at the fridge`);
   }
   // true only in the FrostGuard app installed on a Windows laptop, not in a browser tab or on a phone
   const laptopApp = () => matchMedia("(display-mode: standalone)").matches && /Windows/.test(navigator.userAgent);
   function onEvent(ev) {
+    if (leaveIt()) return;                         // the other app shows this one
     if (ev.e === "note") {
       notes.unshift({ ts: Date.now(), t: ev.t });
       notes = notes.slice(0, 30);
-      store.set("sfos.notes", notes);
+      store.set(K("notes"), notes);
       renderNotes();
       logEvent("📝", `note: “${ev.t}”`);
       notify("📝 Note from the fridge", ev.t, "note");
     } else if (ev.e === "away") {
-      logEvent(ev.d, "opened during away mode", "alarm");
-      notify(`🧳 ${DOOR_NAMES[ev.d] || ev.d} opened!`, "A door opened while away mode is on.", "away", true);
+      const shut = ev.t === "closed";
+      logEvent(ev.d, shut ? "opened while the store was closed" : "opened during away mode", "alarm");
+      notify(`🧳 ${DOOR_NAMES[ev.d] || ev.d} opened!`, shut ? "A door opened while the store is closed." : "A door opened while away mode is on.", "away", true);
     } else if (ev.e === "expiry") {
       logEvent("🥛", `use soon: ${ev.t}`);
       notify("🥛 Food to use soon", ev.t, "expiry");
@@ -1141,6 +1191,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
     } else if (ev.e === "daily" && laptopApp()) {
       logEvent("📊", ev.t);
       notify("📊 Today's fridge report", ev.t, "daily");
+    } else if (ev.e === "off") {
+      logEvent("⏻", "FrostGuard was switched off at the fridge");
     }
   }
 
@@ -1203,8 +1255,8 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   // ================= share with family =================
   $("shareBtn").onclick = () => showQr(`${location.origin}${location.pathname}?id=${encodeURIComponent(cfg.devId)}`,
     "Scan to connect", "Opens the website, already connected to this fridge.");
-  $("appQrBtn").onclick = () => showQr(new URL("FrostGuard.apk", location.href.split(/[?#]/)[0]).href,
-    "Get the Android app", `After installing, open Settings in the app and type this Device ID: ${cfg.devId}`);
+  $("appQrBtn").onclick = () => showQr(new URL(STORE ? "FrostGuard-Store.apk" : "FrostGuard.apk", location.href.split(/[?#]/)[0]).href,
+    `Get ${NAME}`, `After installing, open Settings in the app and type this Device ID: ${cfg.devId}`);
   function showQr(url, title, note) {
     $("qrTitle").textContent = title; $("qrNote").textContent = note;
     $("shareLink").value = url;
@@ -1220,32 +1272,35 @@ dialog::backdrop{background:rgba(5,8,22,.75)}
   // ================= settings + misc =================
   $("muteBtn").onclick = () => send("mute") && toast("Alarm muted");
   $("resetBtn").onclick = () => { if (confirm("Reset today's opens, totals and alarms on the fridge?")) send("reset") && toast("Stats reset"); };
-  $("clearLog").onclick = () => { events = []; store.set("sfos.log", events); renderLog(); };
+  $("clearLog").onclick = () => { events = []; store.set(K("log"), events); renderLog(); };
   $("devId").value = cfg.devId; $("broker").value = cfg.broker;
   $("saveSettings").onclick = () => {
     cfg = { devId: $("devId").value.trim() || DEFAULTS.devId, broker: $("broker").value.trim() || DEFAULTS.broker };
-    store.set("sfos.cfg", cfg); toast("Saved – reconnecting"); connect();
+    store.set(K("cfg"), cfg); toast("Saved – reconnecting"); connect();
   };
 
   let deferred = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("installBtn").style.display = "inline-block"; });
   $("installBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("installBtn").style.display = "none"; };
-  window.addEventListener("appinstalled", () => toast("FrostGuard installed"));
+  window.addEventListener("appinstalled", () => toast(`${NAME} installed`));
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("SW", e));
 
   // Sunday: one weekly-report alert per week
   setInterval(() => {
     const now = new Date();
-    if (now.getDay() === 0 && now.getHours() >= 10 && hist && store.get("sfos.reportDay", "") !== iso(now)) {
-      store.set("sfos.reportDay", iso(now));
+    if (now.getDay() === 0 && now.getHours() >= 10 && hist && store.get(K("reportDay"), "") !== iso(now)) {
+      store.set(K("reportDay"), iso(now));
       notify("📋 Weekly fridge report", "See how this week went – opens, time open and your score.", "report");
     }
   }, 60000);
 
   updateNotifBtn(); renderLog(); renderNotes(); connect();
-  showTab(store.get("sfos.tab", "home"));
+  showTab(store.get(K("tab"), "home"));
   if (joinedShared) toast("Connected to the shared fridge");
   setInterval(render, 250);
+  sayOpen();
+  setInterval(sayOpen, 20000);
+  addEventListener("pagehide", () => store.set("fg.open." + APP, null));
   drawMatrix();
   setInterval(drawMatrix, 100);
 })();

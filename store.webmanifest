@@ -1,0 +1,30 @@
+{
+  "id": "/fridge-os/store",
+  "name": "FrostGuard Store",
+  "short_name": "FG Store",
+  "description": "Live door timers, restock list and alarms for your store's FrostGuard fridge",
+  "start_url": "store.html",
+  "scope": "store.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0F27",
+  "theme_color": "#0A0F27",
+  "icons": [
+    {
+      "src": "store-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "store-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "store-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

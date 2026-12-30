@@ -1,6 +1,6 @@
 // FrostGuard service worker: caches the app so it opens instantly and offline.
 // Live data still needs internet (MQTT over WebSocket isn't cached).
-const CACHE = "frostguard-v7";
+const CACHE = "frostguard-v8";
 const ASSETS = [
   "./",
   "index.html",
@@ -8,6 +8,11 @@ const ASSETS = [
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
+  "store.html",
+  "store.webmanifest",
+  "store-192.png",
+  "store-512.png",
+  "store-maskable-512.png",
   "https://unpkg.com/mqtt@5/dist/mqtt.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"
 ];
@@ -38,12 +43,14 @@ self.addEventListener("fetch", e => {
   );
 });
 
-// tapping an alarm notification opens the app
+// tapping an alarm notification opens the app it came from
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil(
-    self.clients.matchAll({ type: "window" }).then(list =>
-      list.length ? list[0].focus() : self.clients.openWindow("./")
-    )
+    self.clients.matchAll({ type: "window" }).then(list => {
+      const page = e.notification.data && e.notification.data.page || "index.html";
+      const open = list.find(c => new URL(c.url).pathname.endsWith("/" + page));
+      return open ? open.focus() : self.clients.openWindow(page);
+    })
   );
 });
